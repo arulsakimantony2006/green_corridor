@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Green Corridor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="logo" viewBox="0 0 48 48"><rect width="48" height="48" rx="12" fill="#14b86a"/><path d="M6 36 L24 10 L42 36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 28h8M24 24v8" stroke="#d7263d" stroke-width="4.5" stroke-linecap="round"/><path d="M13 40h22" stroke="#0f3d2e" stroke-width="3" stroke-dasharray="5 4" stroke-linecap="round"/></symbol></svg>
+
+<section id="auth">
+  <div class="hero">
+    <div class="brand"><svg width="44" height="44"><use href="#logo"/></svg>Green Corridor</div>
+    <div class="globe">
+    <svg viewBox="0 0 400 400" role="img" aria-label="A green globe rotating while an ambulance drives along a road across it">
+      <defs>
+        <clipPath id="gc"><circle cx="200" cy="200" r="150"/></clipPath>
+        <radialGradient id="sea" cx="35%" cy="30%" r="85%"><stop offset="0" stop-color="#46e596"/><stop offset=".45" stop-color="#14b86a"/><stop offset=".8" stop-color="#0b6b43"/><stop offset="1" stop-color="#053a27"/></radialGradient>
+        <radialGradient id="shade" cx="40%" cy="35%" r="75%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="14"/></filter>
+        <g id="tile"><path d="M40 110c30-30 80-30 110-5s20 60-10 80-70 30-90 5-30-50-10-80z" fill="#0e8a55"/><path d="M210 230c40-25 90-10 100 25s-30 70-70 60-60-60-30-85z" fill="#0e8a55"/><path d="M330 80c30-20 70-5 75 25s-25 50-55 45-40-50-20-70z" fill="#7be3ae" opacity=".55"/><path d="M440 190c30-20 80-10 85 30s-30 60-65 50-40-60-20-80z" fill="#0e8a55"/><path d="M110 290c25-15 60-5 60 20s-30 45-55 35-20-45-5-55z" fill="#7be3ae" opacity=".5"/><path d="M520 80c25-15 55 0 50 25s-30 35-50 25-10-40 0-50z" fill="#7be3ae" opacity=".5"/></g>
+      </defs>
+      <circle cx="200" cy="200" r="162" fill="#14b86a" opacity=".3" filter="url(#blur)"/>
+      <circle cx="200" cy="200" r="150" fill="url(#sea)"/>
+      <g clip-path="url(#gc)">
+        <g class="spin"><use href="#tile"/><use href="#tile" x="600"/></g>
+        <g fill="none" stroke="#fff" stroke-opacity=".16" stroke-width="1.2">
+          <ellipse cx="200" cy="200" ry="150" rx="150"><animate attributeName="rx" values="150;0;150" dur="8s" begin="0s" repeatCount="indefinite"/></ellipse>
+          <ellipse cx="200" cy="200" ry="150" rx="150"><animate attributeName="rx" values="150;0;150" dur="8s" begin="-2s" repeatCount="indefinite"/></ellipse>
+          <ellipse cx="200" cy="200" ry="150" rx="150"><animate attributeName="rx" values="150;0;150" dur="8s" begin="-4s" repeatCount="indefinite"/></ellipse>
+          <ellipse cx="200" cy="200" ry="150" rx="150"><animate attributeName="rx" values="150;0;150" dur="8s" begin="-6s" repeatCount="indefinite"/></ellipse>
+          <path d="M67 130A133 18 0 0 0 333 130M50 200A150 20 0 0 0 350 200M67 270A133 18 0 0 0 333 270"/>
+        </g>
+        <circle cx="200" cy="200" r="150" fill="url(#shade)"/>
+        <path d="M40 262C120 180 250 320 360 168" fill="none" stroke="#d9fff0" stroke-opacity=".55" stroke-width="22"/>
+        <path id="rd" d="M40 262C120 180 250 320 360 168" fill="none" stroke="#13221b" stroke-width="18"/>
+        <path class="dash" d="M40 262C120 180 250 320 360 168" fill="none" stroke="#fff" stroke-width="2"/>
+        <g id="sig"></g>
+        <g>
+          <animateMotion dur="10s" repeatCount="indefinite" rotate="auto"><mpath href="#rd"/></animateMotion>
+          <circle r="16" fill="#14b86a" opacity=".4"><animate attributeName="r" values="12;26;12" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".5;0;.5" dur="1.4s" repeatCount="indefinite"/></circle>
+          <rect x="-15" y="-8" width="30" height="16" rx="4" fill="#fff"/>
+          <rect x="4" y="-6" width="8" height="12" rx="2" fill="#9fd8ff"/>
+          <path d="M-9 0h8M-5-4v8" stroke="#d7263d" stroke-width="3"/>
+          <circle cx="-1" cy="-9" r="3"><animate attributeName="fill" values="#ff3b4e;#3b82ff;#ff3b4e" dur=".7s" repeatCount="indefinite"/></circle>
+        </g>
+      </g>
+      <circle cx="200" cy="200" r="150" fill="none" stroke="#9ff0c8" stroke-opacity=".35" stroke-width="2"/>
+    </svg>
+    <script>
+    (function(){var r=document.getElementById('rd'),n=r.getTotalLength(),h='';
+    [.22,.5,.78].forEach(function(f){var l=f*n,a=r.getPointAtLength(l-2),b=r.getPointAtLength(l+2),p=r.getPointAtLength(l),dx=b.x-a.x,dy=b.y-a.y,m=Math.hypot(dx,dy),x=p.x+dy/m*19,y=p.y-dx/m*19,t=[0,f-.12,f-.06,f+.06,f+.12,1].join(';');
+    h+='<circle cx="'+x+'" cy="'+y+'" r="5.5" fill="#d7263d" stroke="#fff" stroke-width="1.5"><animate attributeName="fill" dur="10s" repeatCount="indefinite" keyTimes="'+t+'" values="#d7263d;#d7263d;#14b86a;#14b86a;#d7263d;#d7263d"/></circle>'});
+    document.getElementById('sig').innerHTML=h;
+    if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)r.ownerSVGElement.pauseAnimations()})();
+    </script>
+    </div>
+  </div>
+  <div class="form">
+    <form id="authForm">
+      <h2 id="authTitle">Sign in to Green Corridor</h2>
+      <label id="nameRow" class="hide">Full name<input id="fname" autocomplete="name"></label>
+      <label>Email<input id="email" type="email" autocomplete="email" required></label>
+      <label>Password<input id="pw" type="password" autocomplete="current-password" minlength="8" required></label>
+      <label id="roleRow" class="hide">Role<select><option>Ambulance driver</option><option>Hospital dispatcher</option><option>Traffic control officer</option></select></label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="btn" id="authBtn">Sign in</button>
+      <p>
+        <span id="swText">New to Green Corridor?</span> <button type="button" class="link" id="swBtn">Create an account</button>
+      </p>
+    </form>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <header>
+    <div class="brand"><svg width="34" height="34"><use href="#logo"/></svg>Green Corridor</div>
+    <div class="user"><span id="who"></span><button class="btn ghost" style="color:#fff;border-color:#4b7664" id="out">Sign out</button></div>
+  </header>
+  <nav aria-label="Main">
+    <button data-v="live" aria-current="true">Live corridor</button>
+    <button data-v="signals">Traffic signals</button>
+    <button data-v="dispatch">New dispatch</button>
+  </nav>
+  <main>
+    <section id="live" class="view">
+      <div class="stats">
+        <div class="card stat"><b id="sStatus">Idle</b><span>Corridor status</span></div>
+        <div class="card stat"><b id="sDist">4.2 km</b><span>Distance remaining</span></div>
+        <div class="card stat"><b id="sEta">5 min</b><span>Estimated arrival</span></div>
+        <div class="card stat"><b id="sGreen">0 / 6</b><span>Signals cleared</span></div>
+      </div>
+      <div class="split" style="margin-top:18px">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:10px">
+            <h3 id="rteTitle">Ambulance AMB-204: Anna Nagar to Apollo Hospital</h3>
+            <div class="row"><button class="btn" id="go">Start green corridor</button><button class="btn ghost" id="reset">Reset</button></div>
+          </div>
+          <div id="lmap"></div>
+        </div>
+        <div class="card"><h3>Activity</h3><ul class="log" id="log" aria-live="polite"><li><time>Now</time>Waiting for an ambulance to start its trip.</li></ul></div>
+      </div>
+    </section>
+
+    <section id="signals" class="view hide">
+      <div class="card"><h2 style="margin-bottom:10px">Traffic signals on route</h2>
+      <div class="tablewrap"><table><thead><tr><th>Junction</th><th>Distance from start</th><th>Signal</th><th>Control</th></tr></thead><tbody id="rows"></tbody></table></div></div>
+    </section>
+
+    <section id="dispatch" class="view hide">
+      <form class="card" id="dForm" style="display:grid;gap:14px;max-width:760px">
+        <h2>New dispatch</h2>
+        <div class="formgrid">
+          <label>Ambulance ID<input id="dAmb" value="AMB-204" required></label>
+          <label>Pickup location<input id="dFrom" value="Anna Nagar" required></label>
+          <label>Hospital<input id="dTo" value="Apollo Hospital" required></label>
+          <label>Patient priority<select><option>Critical</option><option>Urgent</option><option>Stable</option></select></label>
+        </div>
+        <div><button class="btn red">Dispatch and start corridor</button></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/app.js"></script>
+<script src="js/live.js"></script>
+</body>
+</html>
